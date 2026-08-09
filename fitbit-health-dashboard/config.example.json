@@ -1,0 +1,10 @@
+{
+  "target_weight_lbs": 180.0,
+  "target_date": "2026-12-31",
+  "estimated_tdee": 2800,
+  "daily_deficit": 750,
+  "calorie_target": 2050,
+  "protein_target_g": 167,
+  "step_goal": 12000,
+  "step_streak_threshold": 10000
+}

@@ -1,0 +1,7 @@
+[
+  {"metric": "weight", "target": 180, "current": 190, "unit": "lbs"},
+  {"metric": "steps", "target": 12000, "current": 10000, "unit": "steps/day"},
+  {"metric": "workouts", "target": 5, "current": 3, "unit": "per week"},
+  {"metric": "active_cal", "target": 600, "current": 450, "unit": "kcal/day"},
+  {"metric": "sleep", "target": 480, "current": 420, "unit": "min/night"}
+]

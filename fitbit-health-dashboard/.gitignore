@@ -1,0 +1,24 @@
+# ── Credentials & tokens (NEVER commit these) ──
+client_secret.json
+token.json
+
+# ── Your real data (kept local) ──
+data/
+summary/
+habits.json
+
+# ── Local config (edit the .example files instead) ──
+config.json
+goals.json
+
+# ── Python ──
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# ── OS / editor cruft ──
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

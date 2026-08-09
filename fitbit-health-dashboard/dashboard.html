@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Health</title>
+<style>
+:root {
+  --bg: #FFF8FA; --bg-card: #FFF0F3; --bg-card-hover: #FFE8ED;
+  --border: #FCDCE3; --border-hover: #F8C8D3;
+  --accent: #E88C9F; --accent-dim: rgba(232,140,159,0.12);
+  --green: #A8D5A2; --red: #D99B9B; --yellow: #E8D48B;
+  --blue: #A3C4E8; --purple: #C4B5E0; --cyan: #A3D5D5;
+  --text: #2D1B1F; --text-muted: #8A6B72; --text-dim: #B08E96;
+  --brand: #E88C9F;
+}
+.dark {
+  --bg: #1F1518; --bg-card: #2D1B1F; --bg-card-hover: #382228;
+  --border: #4A2E34; --border-hover: #5A3A42;
+  --accent: #E88C9F; --accent-dim: rgba(232,140,159,0.12);
+  --green: #A8D5A2; --red: #D99B9B; --yellow: #E8D48B;
+  --blue: #A3C4E8; --purple: #C4B5E0; --cyan: #A3D5D5;
+  --text: #FEEAED; --text-muted: #D4B6BB; --text-dim: #B08E96;
+  --brand: #E88C9F;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px;background:var(--bg);min-height:100dvh;color-scheme:dark;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Inter','SF Pro',sans-serif;background:var(--bg);color:var(--text);padding:0 16px 40px;max-width:900px;margin:0 auto;line-height:1.5;-webkit-font-smoothing:antialiased;}
+
+header{padding:32px 0 20px;border-bottom:1px solid var(--border);margin-bottom:24px;}
+header h1{font-size:28px;font-weight:500;letter-spacing:-0.3px;margin-bottom:4px;}
+header h1 span{color:var(--accent);}
+header .sub{font-size:12px;color:var(--text-dim);display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+header .sub .dot{width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block;}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:28px;}
+.stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;transition:border-color .2s;}
+.stat-card:hover{border-color:var(--border-hover);}
+.stat-card .label{font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-dim);margin-bottom:6px;}
+.stat-card .value{font-size:28px;font-weight:500;letter-spacing:-0.5px;color:var(--text);line-height:1.2;}
+.stat-card .value .unit{font-size:13px;font-weight:400;color:var(--text-muted);margin-left:3px;}
+.stat-card .sub-value{font-size:11px;color:var(--text-muted);margin-top:4px;}
+.stat-card.accent{background:var(--accent-dim);border-color:var(--accent);}
+.stat-card.accent .value{color:var(--accent);}
+.stat-card.green-card{background:rgba(168,213,162,0.08);border-color:var(--green);}
+
+.section{margin-bottom:28px;}
+.section-title{font-size:13px;font-weight:500;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.section-title .period{font-size:11px;color:var(--text-dim);background:var(--bg-card);padding:2px 8px;border-radius:6px;border:1px solid var(--border);}
+
+.chart-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:12px;}
+.chart-card .chart-title{font-size:13px;font-weight:500;color:var(--text-muted);margin-bottom:16px;}
+.chart{width:100%;height:160px;overflow:visible;}
+.chart svg{width:100%;height:100%;}
+
+.exercise-list{display:flex;flex-direction:column;gap:6px;}
+.exercise-item{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;font-size:13px;}
+.exercise-item .left{display:flex;gap:10px;align-items:center;}
+.exercise-item .type{font-weight:500;}
+.exercise-item .meta{color:var(--text-dim);font-size:11px;}
+.exercise-item .right{text-align:right;font-size:12px;color:var(--text-muted);line-height:1.4;}
+
+.sleep-legend{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+.sleep-legend span{font-size:11px;display:flex;align-items:center;gap:4px;color:var(--text-muted);}
+.sleep-legend .swatch{width:10px;height:10px;border-radius:2px;display:inline-block;}
+
+.empty{text-align:center;padding:30px;color:var(--text-dim);font-size:13px;}
+.error{color:var(--red);}
+
+/* ─── AI Coach (original style) ─── */
+.coach-section{background:linear-gradient(135deg,var(--accent-dim),rgba(232,140,159,0.05));border:1px solid var(--accent);border-radius:16px;padding:20px;margin-bottom:24px;}
+.coach-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.coach-icon{font-size:18px;}
+.coach-label{font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--accent);font-weight:600;}
+.coach-persona{font-size:10px;color:var(--text-dim);background:var(--bg-card);padding:1px 8px;border-radius:10px;border:1px solid var(--border);}
+.coach-message{font-size:14px;line-height:1.6;color:var(--text);font-weight:400;}
+.coach-message strong{color:var(--accent);font-weight:600;}
+.coach-insights{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.coach-insight{font-size:12px;background:var(--bg-card);padding:6px 12px;border-radius:8px;border:1px solid var(--border);color:var(--text-muted);display:flex;align-items:center;gap:6px;}
+.coach-insight .emoji{font-size:14px;}
+.coach-insight.highlight{border-color:var(--accent);color:var(--text);}
+.coach-insight.warning{border-color:var(--yellow);background:rgba(232,212,139,0.08);}
+.coach-insight.good{border-color:var(--green);background:rgba(168,213,162,0.08);}
+
+/* ─── NEW: Recovery Score ─── */
+.recovery-row{display:flex;gap:16px;margin-bottom:24px;align-items:stretch;}
+.recovery-ring{flex-shrink:0;width:120px;height:120px;display:flex;align-items:center;justify-content:center;border-radius:50%;position:relative;}
+.recovery-ring svg{transform:rotate(-90deg);}
+.recovery-ring .number{position:absolute;font-size:28px;font-weight:600;color:var(--text);}
+.recovery-ring .label{position:absolute;bottom:18px;font-size:9px;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-muted);}
+.recovery-details{flex:1;display:flex;flex-direction:column;gap:8px;}
+.recovery-scorebar{display:flex;gap:8px;align-items:center;}
+.recovery-scorebar .bar-wrap{flex:1;height:8px;background:var(--bg-card);border-radius:4px;overflow:hidden;}
+.recovery-scorebar .bar-fill{height:100%;border-radius:4px;transition:width .5s;}
+.recovery-scorebar .bar-label{font-size:11px;color:var(--text-dim);width:70px;text-align:right;}
+.recovery-sub{font-size:11px;color:var(--text-muted);margin-top:4px;}
+
+/* ─── NEW: Toggle Group ─── */
+.toggle-group{display:inline-flex;gap:2px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:2px;margin-bottom:12px;}
+.toggle-btn{font-size:11px;padding:4px 10px;border:none;background:none;color:var(--text-muted);border-radius:6px;cursor:pointer;font-family:inherit;transition:all .15s;}
+.toggle-btn.active{background:var(--accent);color:#fff;font-weight:500;}
+.toggle-btn:hover:not(.active){color:var(--text);}
+
+
+
+/* ─── NEW: Hourly Heatmap ─── */
+.heatmap-grid{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-bottom:12px;}
+.heatmap-cell{aspect-ratio:1;border-radius:2px;min-height:14px;position:relative;cursor:pointer;}
+.heatmap-cell:hover{opacity:.8;transform:scale(1.2);z-index:2;}
+.heatmap-cell .tooltip{display:none;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--bg-card);border:1px solid var(--border);border-radius:4px;padding:4px 8px;font-size:10px;white-space:nowrap;z-index:10;color:var(--text);}
+.heatmap-cell:hover .tooltip{display:block;}
+.heatmap-labels{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-bottom:4px;}
+.heatmap-labels span{font-size:8px;color:var(--text-dim);text-align:center;}
+.heatmap-legend{display:flex;gap:4px;align-items:center;margin-top:6px;font-size:10px;color:var(--text-dim);}
+.heatmap-legend .swatch{width:12px;height:12px;border-radius:2px;}
+
+/* ─── NEW: Goals ─── */
+.goals-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.goal-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.goal-card .g-label{font-size:11px;color:var(--text-dim);margin-bottom:4px;text-transform:uppercase;}
+.goal-card .g-val{font-size:18px;font-weight:500;}
+.goal-card .g-val .g-target{font-size:12px;font-weight:400;color:var(--text-muted);}
+.goal-card .g-bar{height:4px;background:var(--bg);border-radius:2px;margin-top:8px;overflow:hidden;}
+.goal-card .g-fill{height:100%;border-radius:2px;transition:width .5s;}
+.goal-card .g-sub{font-size:10px;color:var(--text-muted);margin-top:4px;}
+
+/* ─── NEW: Habit Journal ─── */
+.habit-form{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.habit-form select,.habit-form input{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--text);font-family:inherit;}
+.habit-form select{min-width:130px;}
+.habit-form input{flex:1;min-width:120px;}
+.habit-form button{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;}
+.habit-form button:hover{opacity:.85;}
+.habit-entries{display:flex;flex-direction:column;gap:4px;max-height:200px;overflow-y:auto;}
+.habit-entry{display:flex;justify-content:space-between;padding:6px 10px;background:var(--bg);border-radius:6px;font-size:11px;color:var(--text-muted);}
+.habit-entry .h-date{color:var(--text-dim);}
+.habit-entry .h-habit{font-weight:500;color:var(--text);}
+.habit-entry .h-tag{padding:1px 6px;border-radius:4px;font-size:9px;}
+.habit-entry .h-tag.positive{background:rgba(168,213,162,0.15);color:var(--green);}
+.habit-entry .h-tag.negative{background:rgba(217,155,155,0.15);color:var(--red);}
+.habit-insights{font-size:11px;color:var(--text-muted);margin-top:8px;padding:10px;background:var(--bg-card);border-radius:8px;border:1px solid var(--border);}
+
+/* ─── NEW: Momentum Strip ─── */
+.momentum-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;}
+.momentum-chip{display:flex;flex-direction:column;gap:2px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;min-width:110px;flex:1 1 auto;}
+.momentum-chip .m-label{font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-dim);}
+.momentum-chip .m-val{font-size:14px;font-weight:500;color:var(--text);line-height:1.3;}
+.momentum-chip.ok{border-color:var(--green);}
+.momentum-chip.warn{border-color:var(--yellow);}
+.momentum-chip.hot{border-color:var(--accent);}
+.momentum-chip .m-unit{font-size:11px;font-weight:400;color:var(--text-muted);margin-left:2px;}
+
+/* ─── NEW: Weekly Trends + Mini Charts ─── */
+.trend-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:640px){.trend-grid{grid-template-columns:1fr;}}
+.trend-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;}
+.trend-card .trend-title{font-size:12px;font-weight:500;color:var(--text-muted);margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;}
+.trend-card .trend-title .trend-last{font-size:11px;color:var(--text-dim);}
+.trend-card .chart{height:110px;}
+
+/* ─── NEW: Zone Minutes stacked ─── */
+.zone-legend{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap;}
+.zone-legend span{font-size:11px;display:flex;align-items:center;gap:4px;color:var(--text-muted);}
+.zone-legend .swatch{width:10px;height:10px;border-radius:2px;display:inline-block;}
+
+/* ─── NEW: Nutrition ─── */
+.nutri-summary{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.nutri-stat{flex:1;min-width:110px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 14px;}
+.nutri-stat .n-label{font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-dim);}
+.nutri-stat .n-val{font-size:18px;font-weight:500;}
+.nutri-stat .n-val .n-unit{font-size:11px;font-weight:400;color:var(--text-muted);}
+
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:8px;}
+  .stat-card{padding:12px;}
+  .stat-card .value{font-size:22px;}
+  header h1{font-size:22px;}
+  .recovery-ring{width:80px;height:80px;}
+  .recovery-ring .number{font-size:20px;}
+  .goals-grid{grid-template-columns:1fr;}
+  .zone-stats{grid-template-columns:repeat(3,1fr);}
+  .recovery-row{flex-direction:column;align-items:center;}
+  .recovery-details{width:100%;}
+  .momentum-chip{min-width:calc(50% - 4px);padding:8px;}
+  .nutri-stat{min-width:calc(50% - 5px);padding:8px;}
+  .chart-title, .section-title{flex-wrap:wrap;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span>⏺</span> Health</h1>
+  <div class="sub" id="headerSub">
+    <span id="deviceInfo">Loading...</span>
+    <span class="dot"></span>
+    <span id="syncInfo">Syncing hourly</span>
+  </div>
+</header>
+
+<!-- ─── Recovery Score ─── -->
+<div class="recovery-row" id="recoveryRow">
+  <div class="recovery-ring" id="recoveryRing">
+    <svg width="120" height="120" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="52" fill="none" stroke="var(--bg-card)" stroke-width="8"/>
+      <circle id="recoveryArc" cx="60" cy="60" r="52" fill="none" stroke="var(--green)" stroke-width="8"
+        stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/>
+    </svg>
+    <span class="number" id="recoveryNum">--</span>
+    <span class="label" id="recoveryLabel">Recovery</span>
+  </div>
+  <div class="recovery-details" id="recoveryDetails">
+    <div class="recovery-scorebar"><span class="bar-label">Sleep</span><div class="bar-wrap"><div class="bar-fill" id="sleepBar" style="width:0%;background:var(--purple)"></div></div></div>
+    <div class="recovery-scorebar"><span class="bar-label">RHR</span><div class="bar-wrap"><div class="bar-fill" id="rhrBar" style="width:0%;background:var(--blue)"></div></div></div>
+    <div class="recovery-scorebar"><span class="bar-label">Workouts</span><div class="bar-wrap"><div class="bar-fill" id="workoutBar" style="width:0%;background:var(--accent)"></div></div></div>
+    <div class="recovery-scorebar"><span class="bar-label">Consistency</span><div class="bar-wrap"><div class="bar-fill" id="consistencyBar" style="width:0%;background:var(--cyan)"></div></div></div>
+    <div class="recovery-sub" id="recoverySub"></div>
+  </div>
+</div>
+
+<!-- ─── AI Coach ─── -->
+<div class="coach-section" id="coachSection">
+  <div class="coach-header">
+    <span class="coach-icon">✨</span>
+    <span class="coach-label">AI Coach</span>
+    <span class="coach-persona" id="coachPersona">Fitness Coach</span>
+  </div>
+  <div class="coach-body">
+    <div class="coach-message" id="coachMessage">Loading your health data...</div>
+  </div>
+  <div class="coach-insights" id="coachInsights"></div>
+</div>
+
+<!-- ─── NEW: Momentum Strip ─── -->
+<div class="momentum-row" id="momentumStrip"></div>
+
+<!-- ─── Today's Stats ─── -->
+<div class="stats-grid" id="todayStats"></div>
+
+<!-- ─── Sleep ─── (original section) -->
+<div class="section" id="sleepSection">
+  <div class="section-title">Sleep <span class="period">Last night</span></div>
+  <div class="chart-card" id="sleepCard"></div>
+</div>
+
+<!-- ─── Activity (original with NEW toggles) ─── -->
+<div class="section">
+  <div class="section-title">
+    Activity
+    <div class="toggle-group" id="activityToggle" style="flex-wrap:wrap;">
+      <button class="toggle-btn active" data-days="7">7d</button>
+      <button class="toggle-btn" data-days="30">30d</button>
+      <button class="toggle-btn" data-days="180">6mo</button>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Steps</div>
+    <div class="chart" id="stepsChart"></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Active Energy</div>
+    <div class="chart" id="energyChart"></div>
+  </div>
+</div>
+
+<!-- ─── NEW: Hourly Heatmap ─── -->
+<div class="section" id="hourlySection">
+  <div class="section-title">Hourly Activity <span class="period" id="heatmapPeriod">Yesterday</span></div>
+  <div class="chart-card" id="heatmapCard"></div>
+</div>
+
+<!-- ─── Vitals (original) ─── -->
+<div class="section" id="vitalsSection">
+  <div class="section-title">Vitals <span class="period">Trend</span></div>
+  <div class="stats-grid" id="vitalsGrid"></div>
+</div>
+
+<!-- ─── NEW: Vitals Trends (RHR + Zone Minutes) ─── -->
+<div class="section" id="vitalsTrendSection">
+  <div class="section-title">Vitals Trends <span class="period">Recovery signals</span></div>
+  <div class="chart-card">
+    <div class="chart-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <span>Resting Heart Rate</span>
+      <div class="toggle-group" id="rhrToggle">
+        <button class="toggle-btn active" data-days="30">30d</button>
+        <button class="toggle-btn" data-days="90">90d</button>
+        <button class="toggle-btn" data-days="180">6mo</button>
+      </div>
+    </div>
+    <div class="chart" id="rhrChart"></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Fitbit Zone Minutes <span style="color:var(--text-dim);font-size:11px;">last 14 days</span></div>
+    <div class="chart" id="zoneMinutesChart"></div>
+    <div class="zone-legend"><span><span class="swatch" style="background:#A3C4E8"></span> Light (fat burn)</span><span><span class="swatch" style="background:#E8D48B"></span> Moderate (cardio)</span><span><span class="swatch" style="background:#E88C9F"></span> Vigorous (peak)</span></div>
+  </div>
+</div>
+
+<!-- ─── NEW: Goals ─── -->
+<div class="section" id="goalsSection">
+  <div class="section-title">Goals <span class="period" id="goalPeriod">This week</span></div>
+  <div class="goals-grid" id="goalsGrid"></div>
+</div>
+
+<!-- ─── Weight (original with NEW projection toggles) ─── -->
+<div class="section" id="weightSection">
+  <div class="section-title">
+    Weight
+    <div class="toggle-group" id="weightToggle" style="flex-wrap:wrap;">
+      <button class="toggle-btn active" data-days="all">All</button>
+      <button class="toggle-btn" data-days="30">30d</button>
+      <button class="toggle-btn" data-days="180">6mo</button>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Weight</div>
+    <div class="chart" id="weightChart"></div>
+  </div>
+</div>
+
+<!-- ─── NEW: Weekly Trends (systemic view) ─── -->
+<div class="section" id="weeklyTrendSection">
+  <div class="section-title">Weekly Trends <span class="period" id="weeklyTrendPeriod">16-week systemic view</span></div>
+  <div class="trend-grid" id="weeklyTrendGrid"></div>
+</div>
+
+<!-- ─── Exercises (original) ─── -->
+<div class="section" id="exerciseSection">
+  <div class="section-title">Exercises <span class="period" id="exPeriod">Last 10</span></div>
+  <div class="exercise-list" id="exerciseList"></div>
+</div>
+
+<!-- ─── NEW: Nutrition ─── -->
+<div class="section" id="nutritionSection">
+  <div class="section-title">Nutrition <span class="period" id="nutritionPeriod">Logged intake</span></div>
+  <div class="chart-card" id="nutritionCard"></div>
+</div>
+
+<!-- ─── NEW: Habit Journal ─── -->
+<div class="section" id="habitSection">
+  <div class="section-title">Habit Journal <span class="period">Log what you did</span></div>
+  <div class="chart-card" id="habitCard">
+    <div class="habit-form" id="habitForm">
+      <select id="habitSelect">
+        <option value="">Select habit...</option>
+        <option value="Caffeine">☕ Caffeine (after 4pm)</option>
+        <option value="Alcohol">🍺 Alcohol</option>
+        <option value="Late Meal">🍽️ Late meal (after 9pm)</option>
+        <option value="Exercise">🏃 Exercise logged</option>
+        <option value="Stretching">🧘 Stretching</option>
+        <option value="Sleep Mask">😴 Sleep mask used</option>
+        <option value="Screen Off">📵 Screens off 30min before bed</option>
+        <option value="Hydration">💧 Hit hydration goal</option>
+        <option value="Stress">😤 High stress day</option>
+      </select>
+      <input type="text" id="habitNote" placeholder="Note (optional)">
+      <button onclick="logHabit()">+ Log</button>
+    </div>
+    <div class="habit-entries" id="habitEntries"></div>
+    <div class="habit-insights" id="habitInsights">Log habits to see insights on how they affect your sleep and recovery.</div>
+  </div>
+</div>
+
+<script>
+// ─── Imperial Conversions ────────────────────────────
+const KG_TO_LBS = 2.20462;
+const M_TO_MI = 0.000621371;
+
+// ─── Global Data ─────────────────────────────────────
+let stepsData = [], energyData = [], sleepData = [], weightData = [], hrZoneData = [], hourlyData = [];
+let bfData = [], exercises = [], coachData = null;
+let activeDays = 7;
+
+// ─── Helpers ────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const fmt = n => typeof n === 'number' ? n.toLocaleString() : n;
+const fmtHMS = m => { const h=Math.floor(m/60); return h>0 ? `${h}h ${Math.round(m%60)}m` : `${Math.round(m)}m`; };
+const fmtDate = d => { const dt=new Date(d+'T12:00:00'); return dt.toLocaleDateString('en-US',{month:'short',day:'numeric'}); };
+const fmtTime = t => { if (!t) return ''; const [h,m] = t.split(':').map(Number); const ampm = h >= 12 ? 'PM' : 'AM'; const h12 = h % 12 || 12; return `${h12}:${String(m).padStart(2,'0')} ${ampm}`; };
+const sliceData = (data, days) => { if (!data || data.length === 0) return []; if (days === 'all' || !days) return data; return data.slice(-days); };
+
+function svgChart(container, data, opts = {}) {
+  const {valueKey='value', color='var(--accent)', fillColor='var(--accent-dim)', height=160, bar=true, showY=true, showLabels=true} = opts;
+  if (!data || data.length === 0) { container.innerHTML = '<div class="empty">No data</div>'; return; }
+  const values = data.map(d => d[valueKey]);
+  const max = Math.max(...values, 1);
+  const w = container.clientWidth || 800;
+  const h = height;
+  const pad = {top: 10, right: 12, bottom: 22, left: showY ? 36 : 12};
+  const iw = w - pad.left - pad.right;
+  const ih = h - pad.top - pad.bottom;
+  let html = `<svg viewBox="0 0 ${w} ${h}" style="width:${w}px;height:${h}px;max-width:100%;overflow:visible;">`;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.top + (ih / 4) * i;
+    html += `<line x1="${pad.left}" y1="${y}" x2="${w-pad.right}" y2="${y}" stroke="var(--border)" stroke-width="0.5"/>`;
+    if (showY) { const val = Math.round(max * (1 - i/4)); html += `<text x="${pad.left-6}" y="${y+3}" fill="var(--text-dim)" font-size="9" text-anchor="end">${val >= 1000 ? (val/1000).toFixed(1)+'k' : val}</text>`; }
+  }
+  if (bar) {
+    const bw = Math.max(2, Math.min(iw / data.length * 0.6, 24));
+    const gap = (iw - bw * data.length) / (data.length + 1);
+    data.forEach((d, i) => {
+      const x = pad.left + gap + i * (bw + gap);
+      const vh = (d[valueKey] / max) * ih;
+      const y = pad.top + ih - vh;
+      html += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(vh, 1)}" rx="${Math.min(bw/2, 4)}" fill="${fillColor}" stroke="${color}" stroke-width="1"/>`;
+      if (showLabels && data.length <= 31) html += `<text x="${x+bw/2}" y="${pad.top+ih+14}" fill="var(--text-dim)" font-size="8" text-anchor="middle">${fmtDate(d.date).slice(0,3)}</text>`;
+    });
+  } else {
+    const pts = data.map((d, i) => { const x = pad.left + (i / Math.max(data.length-1, 1)) * iw; const y = pad.top + ih - (d[valueKey] / max) * ih; return `${x},${y}`; });
+    html += `<polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    html += `<polygon points="${pad.left},${pad.top+ih} ${pts.join(' ')} ${pad.left+iw},${pad.top+ih}" fill="${fillColor}" opacity="0.5"/>`;
+    data.forEach((d, i) => { const x = pad.left + (i / Math.max(data.length-1, 1)) * iw; const y = pad.top + ih - (d[valueKey] / max) * ih; html += `<circle cx="${x}" cy="${y}" r="3" fill="${color}" stroke="var(--bg-card)" stroke-width="1.5"/>`; });
+    if (showLabels && data.length <= 31) data.forEach((d, i) => { if (data.length > 7 && i % Math.ceil(data.length/7) !== 0) return; const x = pad.left + (i / Math.max(data.length-1, 1)) * iw; html += `<text x="${x}" y="${pad.top+ih+14}" fill="var(--text-dim)" font-size="8" text-anchor="middle">${fmtDate(d.date)}</text>`; });
+  }
+  html += '</svg>';
+  container.innerHTML = html;
+}
+
+// ─── NEW: Dual-Axis Chart (bars + line overlay) ─────────────────
+function svgDualChart(container, barData, lineData, opts = {}) {
+  const {
+    barKey='value', barColor='var(--accent)', barFill='var(--accent-dim)',
+    lineKey='value', lineColor='var(--yellow)', lineFill='rgba(232,212,139,0.15)',
+    barLabel='Bar', lineLabel='Line', height=160
+  } = opts;
+  if (!barData || barData.length === 0) { container.innerHTML = '<div class="empty">No data</div>'; return; }
+  const barVals = barData.map(d => d[barKey]), lineVals = lineData.map(d => d[lineKey]);
+  const barMax = Math.max(...barVals, 1), lineMax = Math.max(...lineVals, 1);
+  const w = container.clientWidth || 800, h = height;
+  const pad = {top: 10, right: 36, bottom: 22, left: 36};
+  const iw = w - pad.left - pad.right, ih = h - pad.top - pad.bottom;
+  let html = `<svg viewBox="0 0 ${w} ${h}" style="width:${w}px;height:${h}px;max-width:100%;overflow:visible;">`;
+  // Grid lines
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.top + (ih / 4) * i;
+    html += `<line x1="${pad.left}" y1="${y}" x2="${w-pad.right}" y2="${y}" stroke="var(--border)" stroke-width="0.5"/>`;
+    const barVal = Math.round(barMax * (1 - i/4));
+    html += `<text x="${pad.left-6}" y="${y+3}" fill="var(--accent)" font-size="8" text-anchor="end">${barVal >= 1000 ? (barVal/1000).toFixed(1)+'k' : barVal}</text>`;
+    const lineVal = Math.round(lineMax * (1 - i/4));
+    html += `<text x="${w-pad.right+6}" y="${y+3}" fill="var(--yellow)" font-size="8" text-anchor="start">${lineVal}</text>`;
+  }
+  // Bars
+  const len = barData.length;
+  const bw = Math.max(2, Math.min(iw / len * 0.5, 18));
+  const gap = (iw - bw * len) / (len + 1);
+  barData.forEach((d, i) => {
+    const x = pad.left + gap + i * (bw + gap);
+    const vh = (d[barKey] / barMax) * ih;
+    const y = pad.top + ih - vh;
+    html += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(vh, 1)}" rx="${Math.min(bw/2, 3)}" fill="${barFill}" stroke="${barColor}" stroke-width="0.8" opacity="0.85"/>`;
+  });
+  // Line overlay
+  if (lineData && lineData.length > 0) {
+    const pts = lineData.map((d, i) => {
+      const x = pad.left + gap + i * (bw + gap) + bw/2;
+      const y = pad.top + ih - (d[lineKey] / lineMax) * ih;
+      return `${x},${y}`;
+    });
+    html += `<polyline points="${pts.join(' ')}" fill="none" stroke="${lineColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>`;
+    html += `<polygon points="${pad.left+gap+bw/2},${pad.top+ih} ${pts.join(' ')} ${pad.left+gap+(len-1)*(bw+gap)+bw/2},${pad.top+ih}" fill="${lineFill}" opacity="0.35"/>`;
+    lineData.forEach((d, i) => {
+      const x = pad.left + gap + i * (bw + gap) + bw/2;
+      const y = pad.top + ih - (d[lineKey] / lineMax) * ih;
+      html += `<circle cx="${x}" cy="${y}" r="3.5" fill="${lineColor}" stroke="var(--bg-card)" stroke-width="1.5"/>`;
+    });
+  }
+  // Date labels + legend
+  if (barData.length <= 31) barData.forEach((d, i) => {
+    if (barData.length > 7 && i % Math.ceil(barData.length/7) !== 0) return;
+    const x = pad.left + gap + i * (bw + gap) + bw/2;
+    html += `<text x="${x}" y="${pad.top+ih+14}" fill="var(--text-dim)" font-size="8" text-anchor="middle">${fmtDate(d.date).slice(0,3)}</text>`;
+  });
+  // Legend
+  html += `<text x="${pad.left}" y="${pad.top+ih+18}" fill="${barColor}" font-size="9" font-weight="500">█ ${barLabel}</text>`;
+  if (lineData && lineData.length > 0) {
+    html += `<text x="${pad.left+110}" y="${pad.top+ih+18}" fill="${lineColor}" font-size="9" font-weight="500">─ ${lineLabel}</text>`;
+  }
+  html += '</svg>';
+  container.innerHTML = html;
+}
+
+function stackedSleepChart(container, data) {
+  if (!data || data.length === 0) { container.innerHTML = '<div class="empty">No sleep data</div>'; return; }
+  const w = container.clientWidth || 800, h = 160, pad = {top:10,right:12,bottom:22,left:46};
+  const iw = w - pad.left - pad.right, ih = h - pad.top - pad.bottom;
+  const maxMins = Math.max(...data.map(d => d.total), 1);
+  let html = `<svg viewBox="0 0 ${w} ${h}" style="width:${w}px;height:${h}px;max-width:100%;overflow:visible;">`;
+  [0,2,4,6,8].forEach(hours => {
+    const y = pad.top + ih - (hours*60 / maxMins) * ih;
+    if (y < pad.top || y > pad.top+ih) return;
+    html += `<line x1="${pad.left}" y1="${y}" x2="${w-pad.right}" y2="${y}" stroke="var(--border)" stroke-width="0.5"/>`;
+    html += `<text x="${pad.left-4}" y="${y+3}" fill="var(--text-dim)" font-size="9" text-anchor="end">${hours}h</text>`;
+  });
+  const last7 = data.slice(-7);
+  const bw = Math.max(8, Math.min(iw / last7.length * 0.7, 32));
+  const gap = (iw - bw * last7.length) / (last7.length + 1);
+  const stageColors = {deep:'#B5D8A8', light:'#D4B0D8', rem:'#F4B8C8', awake:'#E8D48B'};
+  last7.forEach((d, i) => {
+    const x = pad.left + gap + i * (bw + gap);
+    let yBase = pad.top + ih;
+    ['awake','rem','light','deep'].forEach(stage => {
+      const mins = d[stage] || 0;
+      if (mins <= 0) return;
+      const vh = (mins / maxMins) * ih;
+      const y = yBase - vh;
+      html += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(vh,1)}" rx="1" fill="${stageColors[stage]||'#888'}" opacity="0.85"/>`;
+      yBase = y;
+    });
+    html += `<text x="${x+bw/2}" y="${pad.top+ih+14}" fill="var(--text-dim)" font-size="8" text-anchor="middle">${fmtDate(d.date).slice(0,3)}</text>`;
+    html += `<text x="${x+bw/2}" y="${pad.top+ih+24}" fill="var(--text-muted)" font-size="7" text-anchor="middle">${Math.floor(d.total/60)}h ${Math.round(d.total%60)}m</text>`;
+  });
+  html += '</svg>';
+  container.innerHTML = html + '<div class="sleep-legend"><span><span class="swatch" style="background:#B5D8A8"></span> Deep</span><span><span class="swatch" style="background:#D4B0D8"></span> Light</span><span><span class="swatch" style="background:#F4B8C8"></span> REM</span><span><span class="swatch" style="background:#E8D48B"></span> Awake</span></div>';
+}
+
+// ─── NEW: Recovery Ring ─────────────────────────────────
+function renderRecovery(coach) {
+  if (!coach || !coach.recovery_score) { $('recoveryRow').style.display = 'none'; return; }
+  $('recoveryRow').style.display = 'flex';
+  const score = coach.recovery_score, color = coach.recovery_color || 'green';
+  const circum = 2 * Math.PI * 52, offset = circum - (score / 100) * circum;
+  $('recoveryNum').textContent = score;
+  const arc = $('recoveryArc');
+  arc.setAttribute('stroke', `var(--${color})`);
+  arc.setAttribute('stroke-dasharray', circum);
+  arc.setAttribute('stroke-dashoffset', offset);
+  $('recoveryLabel').textContent = coach.recovery_label || 'Recovery';
+  $('recoveryLabel').style.color = `var(--${color})`;
+  // Sub-scores from recovery_components (fall back to old flat keys)
+  const rc = coach.recovery_components || {};
+  const g = (k, max) => {
+    if (rc[k] != null) return Math.min(rc[k], max) / max * 100;
+    if (coach['_' + k] != null) return Math.min(coach['_' + k], max) / max * 100;
+    return 0;
+  };
+  $('sleepBar').style.width = `${g('sleep_score', 40)}%`;
+  $('rhrBar').style.width = `${g('rhr_score', 30)}%`;
+  $('workoutBar').style.width = `${g('workout_score', 20)}%`;
+  $('consistencyBar').style.width = `${g('step_consistency', 10)}%`;
+  const sub = [];
+  if (coach.sleep_minutes) sub.push(`${fmtHMS(coach.sleep_minutes)} sleep`);
+  if (coach.workout_count_7d > 0) sub.push(`${coach.workout_count_7d} workouts`);
+  $('recoverySub').textContent = sub.join(' · ');
+}
+
+// ─── NEW: Hourly Heatmap ────────────────────────────────
+function renderHeatmap(hourlySteps, dateStr) {
+  const container = $('heatmapCard');
+  if (!hourlySteps || hourlySteps.length === 0) { container.innerHTML = '<div class="empty">No hourly data</div>'; return; }
+  const byDate = {};
+  hourlySteps.forEach(h => { if(!byDate[h.date]) byDate[h.date] = []; byDate[h.date].push(h); });
+  const dates = Object.keys(byDate).sort().reverse();
+  const targetDate = dateStr || dates[0] || hourlySteps[hourlySteps.length-1].date;
+  const dayData = byDate[targetDate] || [];
+  $('heatmapPeriod').textContent = targetDate;
+  const maxVal = Math.max(...dayData.map(d => d.value), 1);
+  const intensity = (val) => { const pct = val / maxVal; if (pct===0) return 'var(--bg)'; if (pct<0.05) return 'rgba(232,140,159,0.15)'; if (pct<0.15) return 'rgba(232,140,159,0.3)'; if (pct<0.35) return 'rgba(232,140,159,0.5)'; if (pct<0.55) return 'rgba(232,140,159,0.7)'; return 'rgba(232,140,159,0.95)'; };
+  let html = '<div class="heatmap-labels">';
+  for(let h=0;h<24;h++) html += `<span>${h}</span>`;
+  html += '</div><div class="heatmap-grid">';
+  const last7Dates = dates.slice(0,7);
+  last7Dates.forEach(date => {
+    const dayHours = {}; (byDate[date]||[]).forEach(h => { dayHours[h.hour] = h.value; });
+    for(let h=0;h<24;h++) { const val = dayHours[h]||0; html += `<div class="heatmap-cell" style="background:${intensity(val)}"><div class="tooltip">${date} ${h}:00 — ${val} steps</div></div>`; }
+  });
+  html += '</div><div style="display:flex;gap:8px;font-size:9px;color:var(--text-dim);">';
+  last7Dates.forEach(d => html += `<span>${fmtDate(d)}</span>`);
+  html += `</div><div class="heatmap-legend">${[0,5,15,35,55,100].map(p => p===0 ? '<span class="swatch" style="background:var(--bg)"></span>' : `<span class="swatch" style="background:${intensity(maxVal*p/100)}"></span>`).join('')}<span style="margin-left:4px;">steps/h</span></div>`;
+  container.innerHTML = html;
+}
+
+// ─── NEW: Goals ─────────────────────────────────────────
+function renderGoals(coach) {
+  const grid = $('goalsGrid');
+  const goals = (coach && coach.goals) || [];
+  if (goals.length === 0) { grid.innerHTML = '<div class="empty">Track goals via Fitness Coach.</div>'; return; }
+  grid.innerHTML = goals.map(g => {
+    const pct = Math.min(g.percent||0, 100);
+    const color = pct>=100 ? 'var(--green)' : pct>=50 ? 'var(--accent)' : 'var(--yellow)';
+    const icon = {steps:'👣', workouts:'🏋️', sleep:'😴', active_cal:'🔥', weight:'⚖️'}[g.metric] || '🎯';
+    return `<div class="goal-card"><div class="g-label">${icon} ${g.metric.replace('_',' ')}</div><div class="g-val">${fmt(Math.round(g.current||0))} <span class="g-target">/ ${fmt(Math.round(g.target||0))}</span></div><div class="g-bar"><div class="g-fill" style="width:${pct}%;background:${color}"></div></div><div class="g-sub">${Math.round(pct)}%</div></div>`;
+  }).join('');
+}
+
+// ─── NEW: Habit Journal ─────────────────────────────────
+let habits = [];
+async function loadHabits() { const d = await fetch('/api/habits').then(r=>r.json()).catch(()=>[]); habits = d||[]; renderHabits(); }
+async function logHabit() {
+  const select = $('habitSelect'), note = $('habitNote'), habit = select.value;
+  if (!habit) { alert('Select a habit'); return; }
+  const resp = await fetch('/api/habits', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({habit, note:note.value||''})});
+  if (resp.ok) { note.value=''; select.value=''; await loadHabits(); updateHabitInsights(); }
+}
+function renderHabits() {
+  const entries = $('habitEntries');
+  if (!habits || habits.length===0) { entries.innerHTML = '<div class="empty" style="padding:12px;font-size:11px;">No habits logged yet</div>'; return; }
+  entries.innerHTML = habits.slice(-10).reverse().map(h => `<div class="habit-entry"><span class="h-date">${h.date}</span><span class="h-habit">${h.habit}</span><span>${h.note||''}</span></div>`).join('');
+}
+function updateHabitInsights() {
+  const el = $('habitInsights');
+  if (!habits || habits.length<2) { el.textContent = 'Log more habits to see correlations with sleep and recovery.'; return; }
+  el.textContent = `${habits.length} habits logged — pattern analysis needs more data. Keep logging!`;
+}
+
+// ─── NEW: Momentum Strip ──────────────────────────────
+const ZONE_LABELS = {active_recovery:'Active recovery', recovery:'Recovery', rest:'Rest', deload:'Deload', build:'Build', push:'Push', taper:'Taper', performance:'Performance', maintenance:'Maintenance'};
+function renderMomentum(coach) {
+  const strip = $('momentumStrip');
+  if (!strip) return;
+  // 30-day goal hit rate from stepsData
+  const s30 = stepsData.slice(-30);
+  const stepGoal = (coach && coach.goals && coach.goals.find(g => g.metric === 'steps')) ? coach.goals.find(g => g.metric === 'steps').target : 12000;
+  const hitRate = s30.length > 0 ? Math.round(s30.filter(d => (d.value||0) >= stepGoal).length / s30.length * 100) : null;
+  const chips = [];
+  const streak = (coach && coach.step_streak_days) || 0;
+  chips.push(`<div class="momentum-chip ${streak > 0 ? 'hot' : ''}"><span class="m-label">🔥 Step streak</span><span class="m-val">${streak}<span class="m-unit">d</span></span></div>`);
+  const wStreak = (coach && coach.workout_streak_days) || 0;
+  chips.push(`<div class="momentum-chip ${wStreak > 0 ? 'hot' : ''}"><span class="m-label">💪 Workout streak</span><span class="m-val">${wStreak}<span class="m-unit">d</span></span></div>`);
+  if (hitRate !== null) chips.push(`<div class="momentum-chip ${hitRate >= 60 ? 'ok' : 'warn'}"><span class="m-label">👣 12k+ days (30d)</span><span class="m-val">${hitRate}<span class="m-unit">%</span></span></div>`);
+  if (coach && coach.training_zone) chips.push(`<div class="momentum-chip"><span class="m-label">🎯 Zone</span><span class="m-val">${ZONE_LABELS[coach.training_zone] || coach.training_zone}</span></div>`);
+  if (coach && coach.days_since_workout !== undefined && coach.days_since_workout > 0) chips.push(`<div class="momentum-chip ${coach.days_since_workout >= 3 ? 'warn' : ''}"><span class="m-label">⏱️ Since workout</span><span class="m-val">${coach.days_since_workout}<span class="m-unit">d</span></span></div>`);
+  if (coach && coach.is_on_track !== undefined) chips.push(`<div class="momentum-chip ${coach.is_on_track ? 'ok' : 'warn'}"><span class="m-label">📈 Plan</span><span class="m-val">${coach.is_on_track ? 'On track' : 'Off track'}</span></div>`);
+  if (coach && coach.focus_today) chips.push(`<div class="momentum-chip"><span class="m-label">📌 Today</span><span class="m-val">${coach.focus_today}</span></div>`);
+  strip.innerHTML = chips.join('');
+}
+
+// ─── NEW: RHR Trend ───────────────────────────────────
+let rhrData = [];
+let rhrDays = 30;
+function renderRHR(data, days) {
+  rhrData = data;
+  const clean = (data || []).filter(d => d && d.value);
+  svgChart($('rhrChart'), sliceData(clean, days), {color:'var(--purple)', fillColor:'rgba(196,181,224,0.12)', valueKey:'value', bar:false});
+}
+
+// ─── NEW: Zone Minutes stacked chart ──────────────────
+function zoneMinutesChart(container, data) {
+  if (!data || data.length === 0) { container.innerHTML = '<div class="empty">No zone minutes data</div>'; return; }
+  const last14 = data.slice(-14);
+  const maxMin = Math.max(...last14.map(d => (d.light||0) + (d.moderate||0) + (d.vigorous||0)), 1);
+  const w = container.clientWidth || 800, h = 150, pad = {top:8,right:8,bottom:22,left:34};
+  const iw = w - pad.left - pad.right, ih = h - pad.top - pad.bottom;
+  const colors = {light:'#A3C4E8', moderate:'#E8D48B', vigorous:'#E88C9F'};
+  let html = `<svg viewBox="0 0 ${w} ${h}" style="width:${w}px;height:${h}px;max-width:100%;overflow:visible;">`;
+  [0, 250, 500, 750, 1000].forEach(m => { const y = pad.top + ih - (m/maxMin)*ih; if (y < pad.top-2 || y > pad.top+ih) return; html += `<line x1="${pad.left}" y1="${y}" x2="${w-pad.right}" y2="${y}" stroke="var(--border)" stroke-width="0.5"/><text x="${pad.left-4}" y="${y+3}" fill="var(--text-dim)" font-size="8" text-anchor="end">${m}</text>`; });
+  const bw = Math.max(6, Math.min(iw/last14.length*0.6, 26));
+  const gap = (iw - bw*last14.length)/(last14.length+1);
+  last14.forEach((d,i) => {
+    const x = pad.left + gap + i*(bw+gap);
+    let yBase = pad.top + ih;
+    ['light','moderate','vigorous'].forEach(k => {
+      const v = d[k]||0; if (v<=0) return;
+      const vh = (v/maxMin)*ih; const y = yBase - vh;
+      html += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(vh,1)}" rx="1" fill="${colors[k]}" opacity="0.85"/>`;
+      yBase = y;
+    });
+    html += `<text x="${x+bw/2}" y="${pad.top+ih+12}" fill="var(--text-dim)" font-size="7" text-anchor="middle">${fmtDate(d.date).slice(0,3)}</text>`;
+  });
+  html += '</svg>';
+  container.innerHTML = html;
+}
+
+// ─── NEW: Weekly Trends (systemic view) ───────────────
+function weeklyChart(container, data, opts = {}) {
+  const {color='var(--accent)', fillColor='var(--accent-dim)', bar=true, suffix=''} = opts;
+  if (!data || data.length === 0) { container.innerHTML = '<div class="empty">No weekly data</div>'; return; }
+  const values = data.map(d => d.value);
+  const max = Math.max(...values, 1);
+  const w = container.clientWidth || 800, h = 110, pad = {top:8,right:8,bottom:18,left:30};
+  const iw = w - pad.left - pad.right, ih = h - pad.top - pad.bottom;
+  let html = `<svg viewBox="0 0 ${w} ${h}" style="width:${w}px;height:${h}px;max-width:100%;overflow:visible;">`;
+  for (let i=0;i<=3;i++) { const y = pad.top + (ih/3)*i; const v = Math.round(max*(1-i/3)); html += `<line x1="${pad.left}" y1="${y}" x2="${w-pad.right}" y2="${y}" stroke="var(--border)" stroke-width="0.5"/><text x="${pad.left-4}" y="${y+3}" fill="var(--text-dim)" font-size="8" text-anchor="end">${v>=1000 ? (v/1000).toFixed(1)+'k' : v}</text>`; }
+  const n = data.length;
+  const bw = Math.max(2, Math.min(iw/n*0.65, 18));
+  const gap = (iw - bw*n)/(n+1);
+  data.forEach((d,i) => {
+    const x = pad.left + gap + i*(bw+gap);
+    const vh = (d.value/max)*ih;
+    const y = pad.top + ih - vh;
+    if (bar) {
+      html += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(vh,1)}" rx="2" fill="${fillColor}" stroke="${color}" stroke-width="0.8"/>`;
+    } else {
+      if (i>0) { const px = pad.left + gap + (i-1)*(bw+gap) + bw/2; const py = pad.top + ih - (data[i-1].value/max)*ih; html += `<line x1="${px}" y1="${py}" x2="${x+bw/2}" y2="${y}" stroke="${color}" stroke-width="2" opacity="0.8"/>`; }
+      html += `<circle cx="${x+bw/2}" cy="${y}" r="3" fill="${color}"/>`;
+    }
+    if (n <= 14 || i % 2 === 0) html += `<text x="${x+bw/2}" y="${pad.top+ih+11}" fill="var(--text-dim)" font-size="7" text-anchor="middle">W${d.week.slice(-2)}</text>`;
+  });
+  html += '</svg>';
+  container.innerHTML = html;
+}
+function renderWeeklyTrends(snapshots) {
+  const grid = $('weeklyTrendGrid');
+  if (!snapshots || snapshots.length < 2) { grid.innerHTML = '<div class="empty" style="grid-column:1/-1;">Weekly snapshots not available yet</div>'; return; }
+  const weeks = [...snapshots].sort((a,b) => a.week.localeCompare(b.week));
+  $('weeklyTrendPeriod').textContent = `${weeks[0].week.replace('2026-','')} → ${weeks[weeks.length-1].week.replace('2026-','')}`;
+  const card = (title, last, data, opts) => `<div class="trend-card"><div class="trend-title"><span>${title}</span><span class="trend-last">${last}</span></div><div class="chart">${data ? weeklyChartHtml(data, opts) : '<div class="empty" style="padding:20px;">No data</div>'}</div></div>`;
+  // build chart html via temporary container trick
+  function weeklyChartHtml(data, opts) { const d = document.createElement('div'); weeklyChart(d, data, opts); return d.innerHTML; }
+  const steps = weeks.map(w => ({week: w.week, value: w.steps && w.steps.avg_daily}));
+  const weight = weeks.map(w => ({week: w.week, value: w.weight && w.weight.latest_lbs})).filter(d => d.value);
+  const rhr = weeks.map(w => ({week: w.week, value: w.rhr && w.rhr.avg_bpm})).filter(d => d.value);
+  const sleep = weeks.map(w => ({week: w.week, value: w.sleep && w.sleep.avg_minutes})).filter(d => d.value);
+  const cal = weeks.map(w => ({week: w.week, value: w.active_calories && w.active_calories.avg_daily})).filter(d => d.value);
+  const rec = weeks.map(w => ({week: w.week, value: w.recovery && w.recovery.score})).filter(d => d.value);
+  const lastW = weeks[weeks.length-1];
+  grid.innerHTML =
+    card('Steps / day', `${fmt(Math.round(lastW.steps.avg_daily))}`, steps, {color:'var(--accent)', fillColor:'var(--accent-dim)', bar:true}) +
+    card('Weight', lastW.weight && lastW.weight.latest_lbs ? `${lastW.weight.latest_lbs} lbs` : '—', weight, {color:'var(--cyan)', fillColor:'rgba(163,213,213,0.12)', bar:false}) +
+    card('Resting HR', lastW.rhr && lastW.rhr.avg_bpm ? `${lastW.rhr.avg_bpm} bpm` : '—', rhr, {color:'var(--purple)', fillColor:'rgba(196,181,224,0.12)', bar:false}) +
+    card('Sleep / night', lastW.sleep && lastW.sleep.avg_minutes ? fmtHMS(lastW.sleep.avg_minutes) : '—', sleep, {color:'var(--blue)', fillColor:'rgba(163,196,232,0.12)', bar:true}) +
+    card('Active cal / day', fmt(Math.round(lastW.active_calories.avg_daily)), cal, {color:'var(--yellow)', fillColor:'rgba(232,212,139,0.12)', bar:true}) +
+    card('Recovery score', lastW.recovery ? `${lastW.recovery.score}` : '—', rec, {color:'var(--green)', fillColor:'rgba(168,213,162,0.12)', bar:false});
+}
+
+// ─── NEW: Nutrition ───────────────────────────────────
+function renderNutrition(data) {
+  const card = $('nutritionCard');
+  if (!data || data.length === 0) { card.innerHTML = '<div class="empty">No nutrition data logged — track meals in Fitbit to see intake here.</div>'; return; }
+  const byDay = {};
+  data.forEach(n => { if (!byDay[n.date]) byDay[n.date] = {kcal:0, protein:0, carbs:0, fat:0}; byDay[n.date].kcal += (n.calories||0); byDay[n.date].protein += (n.protein_g||0); byDay[n.date].carbs += (n.carbs_g||0); byDay[n.date].fat += (n.fat_g||0); });
+  const days = Object.keys(byDay).sort();
+  $('nutritionPeriod').textContent = `last logged ${fmtDate(days[days.length-1])} · ${days.length}d tracked`;
+  const lastDays = days.slice(-10).map(d => ({date:d, ...byDay[d]}));
+  const avg = k => lastDays.reduce((s,x)=>s+x[k],0)/lastDays.length;
+  const calTarget = coachData && coachData.calorie_target ? coachData.calorie_target : 0;
+  const pTarget = coachData && coachData.protein_target_g ? coachData.protein_target_g : 0;
+  const calPct = calTarget ? Math.round(avg('kcal')/calTarget*100) : null;
+  card.innerHTML = `
+    <div class="nutri-summary">
+      <div class="nutri-stat"><div class="n-label">Avg Calories</div><div class="n-val">${Math.round(avg('kcal')).toLocaleString()} <span class="n-unit">kcal</span></div><div style="font-size:10px;color:var(--text-dim);">${calTarget ? `target ${calTarget.toLocaleString()} (${calPct}%)` : ''}</div></div>
+      <div class="nutri-stat"><div class="n-label">Avg Protein</div><div class="n-val">${Math.round(avg('protein'))} <span class="n-unit">g</span></div><div style="font-size:10px;color:var(--text-dim);">${pTarget ? `target ${pTarget}g` : ''}</div></div>
+      <div class="nutri-stat"><div class="n-label">Avg Carbs</div><div class="n-val">${Math.round(avg('carbs'))} <span class="n-unit">g</span></div></div>
+      <div class="nutri-stat"><div class="n-label">Avg Fat</div><div class="n-val">${Math.round(avg('fat'))} <span class="n-unit">g</span></div></div>
+    </div>
+    <div class="chart" id="nutriChart" style="height:130px;"></div>
+    <div class="sleep-legend"><span><span class="swatch" style="background:#D4B0D8"></span> Protein</span><span><span class="swatch" style="background:#E8D48B"></span> Carbs</span><span><span class="swatch" style="background:#A3C4E8"></span> Fat</span><span style="margin-left:auto;color:var(--text-dim);">kcal label under each day</span></div>`;
+  const el = $('nutriChart');
+  const w = el.clientWidth || 800, h = 130, pad = {top:8,right:8,bottom:20,left:30};
+  const iw = w - pad.left - pad.right, ih = h - pad.top - pad.bottom;
+  const maxMacro = Math.max(...lastDays.map(d => d.protein + d.carbs + d.fat), 1);
+  const bw = Math.max(6, Math.min(iw/lastDays.length*0.6, 26));
+  const gap = (iw - bw*lastDays.length)/(lastDays.length+1);
+  let html = `<svg viewBox="0 0 ${w} ${h}" style="width:${w}px;height:${h}px;max-width:100%;overflow:visible;">`;
+  [50, 100, 150, 200].forEach(g => { const y = pad.top + ih - (g/maxMacro)*ih; if (y < pad.top-2 || y > pad.top+ih) return; html += `<line x1="${pad.left}" y1="${y}" x2="${w-pad.right}" y2="${y}" stroke="var(--border)" stroke-width="0.5"/><text x="${pad.left-4}" y="${y+3}" fill="var(--text-dim)" font-size="8" text-anchor="end">${g}g</text>`; });
+  lastDays.forEach((d,i) => {
+    const x = pad.left + gap + i*(bw+gap);
+    let yBase = pad.top + ih;
+    [['protein','#D4B0D8'],['carbs','#E8D48B'],['fat','#A3C4E8']].forEach(([k,color]) => {
+      const v = d[k]||0; if (v<=0) return;
+      const vh = (v/maxMacro)*ih; const y = yBase - vh;
+      html += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(vh,1)}" rx="1" fill="${color}" opacity="0.85"/>`;
+      yBase = y;
+    });
+    html += `<text x="${x+bw/2}" y="${pad.top+ih+12}" fill="var(--text-dim)" font-size="7" text-anchor="middle">${fmtDate(d.date).slice(0,3)}</text>`;
+    html += `<text x="${x+bw/2}" y="${pad.top+ih+22}" fill="var(--text-muted)" font-size="7" text-anchor="middle">${Math.round(d.kcal).toLocaleString()}</text>`;
+  });
+  html += '</svg>';
+  el.innerHTML = html;
+}
+
+// ─── Data Fetching ──────────────────────────────────────
+async function loadJSON(path, fallback=null) {
+  try { const resp = await fetch(path); if(!resp.ok) return fallback; return await resp.json(); } catch(e) { return fallback; }
+}
+
+// ─── Render ──────────────────────────────────────────────
+async function render() {
+  try {
+    const [latest, steps, dist, energy, sleep, rr, wt, bf, ex, meta, coach, hrZones, hourly, skinTemp, zoneTime, spo2, rhr, weeklySnapshots, nutrition] = await Promise.all([
+      loadJSON('summary/latest.json', {}), loadJSON('summary/steps.json', []), loadJSON('summary/distance.json', []),
+      loadJSON('summary/active_energy.json', []), loadJSON('summary/sleep.json', []),
+      loadJSON('summary/daily_rr.json', []), loadJSON('summary/weight.json', []), loadJSON('summary/body_fat.json', []),
+      loadJSON('summary/exercises.json', []), loadJSON('summary/meta.json', {}).catch(() => ({})),
+      loadJSON('/api/coach', null), loadJSON('summary/hr_zones.json', []), loadJSON('summary/hourly_steps.json', []),
+      loadJSON('summary/daily_skin_temp.json', []), loadJSON('summary/time_in_zones.json', []), loadJSON('summary/daily_spo2.json', []),
+      loadJSON('summary/daily_rhr.json', []), loadJSON('summary/weekly_snapshots.json', []), loadJSON('summary/nutrition.json', []),
+    ]);
+
+    // Store globally
+    stepsData = steps; sleepData = sleep;
+    energyData = energy; weightData = wt; hrZoneData = hrZones; hourlyData = hourly; exercises = ex;
+
+    // Show last sync time
+    const syncTime = meta && (meta.last_sync || meta.sync_time || meta.generated_at)
+      ? new Date(meta.last_sync || meta.sync_time || meta.generated_at) : null;
+    const syncStr = syncTime ? `· Synced ${syncTime.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true})}` : '';
+    const procTime = meta && meta.generated_at ? new Date(meta.generated_at) : null;
+    const procStr = procTime ? ` · Processed ${procTime.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true})}` : '';
+    $('deviceInfo').textContent = `Fitbit · ${new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}`;
+    $('syncInfo').textContent = `${syncStr}${procStr}`;
+
+    // ── Recovery ──
+    coachData = coach;
+    renderRecovery(coach);
+
+    // ── Momentum ──
+    renderMomentum(coach);
+
+    // ── AI Coach ──
+    if (coach && coach.message) {
+      $('coachMessage').innerHTML = coach.message;
+      $('coachPersona').textContent = coach.persona || 'Fitness Coach 💪';
+      let coachHTML = '';
+      // Encouragement banner at the top
+      if (coach.encouragement) {
+        coachHTML += `<div class="coach-insight good" style="width:100%;margin-bottom:6px;font-size:13px;font-weight:500;"><span class="emoji">💬</span> ${coach.encouragement}</div>`;
+      }
+      // Challenge
+      coachHTML += `<div class="coach-insight highlight" style="border-color:var(--accent);color:var(--text);font-weight:500;width:100%;margin-bottom:4px;"><span class="emoji">🎯</span> ` +
+        (coach.challenge || 'Keep pushing') + '</div>';
+      // Coach tip
+      if (coach.coach_tip) {
+        coachHTML += `<div class="coach-insight highlight" style="width:100%;margin-bottom:4px;"><span class="emoji">💡</span> ${coach.coach_tip}</div>`;
+      }
+      // Insights
+      coachHTML += (coach.insights || []).map(i => `<div class="coach-insight ${i.type}"><span class="emoji">${i.emoji}</span> ${i.text}</div>`).join('');
+      $('coachInsights').innerHTML = coachHTML;
+    } else { fallbackCoach(); }
+
+    // ── Today's Stats ──
+    const sleepLast = sleep.length > 0 ? sleep[sleep.length-1] : null;
+    const todaySteps = steps.length > 0 ? steps[steps.length-1] || {value:0} : {value:0};
+    const todayEnergy = energy.length > 0 ? energy[energy.length-1] || {value:0} : {value:0};
+    $('todayStats').innerHTML = `
+      <div class="stat-card accent"><div class="label">Steps</div><div class="value">${fmt(todaySteps.value)} <span class="unit">steps</span></div><div class="sub-value">${dist.length > 0 && dist[dist.length-1] ? ((dist[dist.length-1].value || 0) * M_TO_MI).toFixed(1) + ' mi' : ''}</div></div>
+      <div class="stat-card"><div class="label">Active Cal</div><div class="value">${fmt(todayEnergy.value)} <span class="unit">kcal</span></div></div>
+      <div class="stat-card"><div class="label">Sleep</div><div class="value">${sleepLast ? fmtHMS(sleepLast.total) : '—'}</div><div class="sub-value">${sleepLast ? fmtHMS(sleepLast.deep) + ' deep · ' + fmtHMS(sleepLast.rem) + ' rem' : ''}</div></div>
+      ${coach && coach.calorie_target ? `<div class="stat-card green-card"><div class="label">🔥 Weight Loss</div><div class="value">${coach.weight_lbs} <span class="unit">lbs</span></div><div class="sub-value">Target ${coach.weight_target} · ${coach.days_to_target}d left · ~${coach.calorie_target} cal/day</div></div>` : ''}
+    `;
+
+    // ── Sleep ──
+    stackedSleepChart($('sleepCard'), sleep);
+
+    // ── Steps + Energy (combined dual-axis chart) ──
+    svgDualChart($('stepsChart'), sliceData(steps, activeDays), sliceData(energy, activeDays), {
+      barKey: 'value', barColor: 'var(--accent)', barFill: 'var(--accent-dim)',
+      lineKey: 'value', lineColor: 'var(--yellow)', lineFill: 'rgba(232,212,139,0.15)',
+      barLabel: 'Steps', lineLabel: 'Active Cal'
+    });
+    $('energyChart').style.display = 'none';
+
+    // ── Hourly Heatmap ──
+    renderHeatmap(hourly, null);
+
+    // ── Vitals ──
+    $('vitalsGrid').innerHTML = `
+      <div class="stat-card"><div class="label">SpO₂</div><div class="value">${spo2.length > 0 ? spo2[spo2.length-1].value : '—'} <span class="unit">%</span></div></div>
+      <div class="stat-card"><div class="label">Resp. Rate</div><div class="value">${rr.length > 0 ? rr[rr.length-1].value : '—'} <span class="unit">bpm</span></div></div>
+      <div class="stat-card"><div class="label">Weight</div><div class="value">${wt.length > 0 ? (wt[wt.length-1].value * KG_TO_LBS).toFixed(1) : '—'} <span class="unit">lbs</span></div><div class="sub-value">${bf.length > 0 ? bf[bf.length-1].value + '% body fat' : ''}</div></div>
+      <div class="stat-card"><div class="label">Skin Temp</div><div class="value">${skinTemp.length > 0 ? skinTemp[skinTemp.length-1].nightly_c : '—'} <span class="unit">°C</span></div><div class="sub-value">${skinTemp.length > 0 ? skinTemp[skinTemp.length-1].baseline_c+' baseline' : ''}</div></div>
+      <div class="stat-card"><div class="label">Zone Time</div><div class="value">${zoneTime.length > 0 ? zoneTime[zoneTime.length-1].total_min : '—'} <span class="unit">min</span></div><div class="sub-value">${zoneTime.length > 0 && zoneTime[zoneTime.length-1].light ? zoneTime[zoneTime.length-1].light+' min light' : ''}${zoneTime.length > 0 && zoneTime[zoneTime.length-1].moderate ? ' · '+zoneTime[zoneTime.length-1].moderate+' min mod' : ''}${zoneTime.length > 0 && zoneTime[zoneTime.length-1].vigorous ? ' · '+zoneTime[zoneTime.length-1].vigorous+' min vig' : ''}</div></div>
+    `;
+
+    // ── Goals ──
+    renderGoals(coach);
+
+    // ── Vitals Trends ──
+    renderRHR(rhr, rhrDays);
+    zoneMinutesChart($('zoneMinutesChart'), zoneTime);
+
+    // ── Weekly Trends ──
+    renderWeeklyTrends(weeklySnapshots);
+
+    // ── Nutrition ──
+    renderNutrition(nutrition);
+
+    // ── Weight with Projection ──
+    const weightLbs = wt.map(d => ({...d, value: +(d.value * KG_TO_LBS).toFixed(1)}));
+    if (coach && coach.weight_target && weightLbs.length > 0) {
+      const lastWeight = weightLbs[weightLbs.length-1].value;
+      const targetWt = coach.weight_target;
+      const daysLeft = coach.days_to_target || 0;
+      const targetDate = new Date(); targetDate.setDate(targetDate.getDate() + daysLeft);
+      const targetDateStr = targetDate.toISOString().slice(0,10);
+      const wtWithProj = [...weightLbs, {date: targetDateStr, value: targetWt, projected: true}];
+      const projColor = 'var(--cyan)', projFill = 'rgba(163,213,213,0.12)';
+      const values = wtWithProj.map(d => d.value);
+      const max = Math.max(...values, 1);
+      const w = ($('weightChart').clientWidth || 800), h = 160, pad = {top:10,right:12,bottom:22,left:36};
+      const iw = w - pad.left - pad.right, ih = h - pad.top - pad.bottom;
+      let html = `<svg viewBox="0 0 ${w} ${h}" style="width:${w}px;height:${h}px;max-width:100%;overflow:visible;">`;
+      for(let i=0;i<=4;i++){const y=pad.top+(ih/4)*i;html+=`<line x1="${pad.left}" y1="${y}" x2="${w-pad.right}" y2="${y}" stroke="var(--border)" stroke-width="0.5"/><text x="${pad.left-6}" y="${y+3}" fill="var(--text-dim)" font-size="9" text-anchor="end">${Math.round(max*(1-i/4))}</text>`;}
+      const realPts = wtWithProj.filter(d=>!d.projected).map((d,i)=>{const x=pad.left+(i/Math.max(wtWithProj.length-1,1))*iw;const y=pad.top+ih-(d.value/max)*ih;return `${x},${y}`;});
+      html += `<polyline points="${realPts.join(' ')}" fill="none" stroke="${projColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+      html += `<polygon points="${pad.left},${pad.top+ih} ${realPts.join(' ')} ${pad.left+((wtWithProj.length-2)/Math.max(wtWithProj.length-1,1))*iw},${pad.top+ih}" fill="${projFill}" opacity="0.5"/>`;
+      if(realPts.length>0){const lastRealX=pad.left+((wtWithProj.length-2)/Math.max(wtWithProj.length-1,1))*iw;const lastRealY=pad.top+ih-(lastWeight/max)*ih;const projX=pad.left+((wtWithProj.length-1)/Math.max(wtWithProj.length-1,1))*iw;const projY=pad.top+ih-(targetWt/max)*ih;html+=`<line x1="${lastRealX}" y1="${lastRealY}" x2="${projX}" y2="${projY}" stroke="${projColor}" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.6"/><circle cx="${projX}" cy="${projY}" r="5" fill="${projColor}" stroke="var(--bg-card)" stroke-width="2" opacity="0.8"/><text x="${projX}" y="${projY-10}" fill="${projColor}" font-size="9" text-anchor="middle">Target ${targetWt} lbs</text><text x="${projX}" y="${projY+18}" fill="var(--text-dim)" font-size="8" text-anchor="middle">${fmtDate(targetDateStr)}</text>`;}
+      wtWithProj.filter(d=>!d.projected).forEach((d,i)=>{const x=pad.left+(i/Math.max(wtWithProj.length-1,1))*iw;const y=pad.top+ih-(d.value/max)*ih;html+=`<circle cx="${x}" cy="${y}" r="3" fill="${projColor}" stroke="var(--bg-card)" stroke-width="1.5"/>`;});
+      const labelData=wtWithProj.filter(d=>!d.projected);labelData.forEach((d,i)=>{if(labelData.length>7&&i%Math.ceil(labelData.length/7)!==0)return;const x=pad.left+(i/Math.max(labelData.length-1,1))*iw;html+=`<text x="${x}" y="${pad.top+ih+14}" fill="var(--text-dim)" font-size="8" text-anchor="middle">${fmtDate(d.date)}</text>`;});
+      html+='</svg>';
+      $('weightChart').innerHTML = html;
+    } else { svgChart($('weightChart'), weightLbs, {color:'var(--cyan)', fillColor:'rgba(163,213,213,0.12)', valueKey:'value', bar:false}); }
+    const ws=$('weightSection'); if(ws){const p=ws.querySelector('.section-title span'); if(p) p.textContent='lbs';}
+
+    // ── Exercises ──
+    const ex10 = ex.slice(0,10);
+    $('exPeriod').textContent = `Last ${ex10.length}`;
+    if (ex10.length===0) { $('exerciseList').innerHTML = '<div class="empty">No exercises recorded</div>'; }
+    else { $('exerciseList').innerHTML = ex10.map(e => `<div class="exercise-item"><div class="left"><span class="type">${e.type.toLowerCase()}</span><span class="meta">${e.date}${e.time?' · '+fmtTime(e.time):''}</span></div><div class="right">${e.duration_min?Math.round(e.duration_min)+'m':''}${e.calories?' · '+e.calories+'kcal':''}${e.distance_m>0?' · '+(e.distance_m*M_TO_MI).toFixed(2)+'mi':''}${e.steps?' · '+fmt(e.steps)+' steps':''}</div></div>`).join(''); }
+
+    // ── Habits ──
+    await loadHabits();
+    updateHabitInsights();
+
+  } catch (e) {
+    document.body.innerHTML = `<div class="error" style="padding:40px;text-align:center;"><h2 style="margin-bottom:12px;">Could not load health data</h2><p style="color:var(--text-dim);">${e.message}</p><p style="color:var(--text-dim);margin-top:8px;font-size:12px;">Make sure summary processor has been run.</p></div>`;
+    console.error(e);
+  }
+}
+
+// ─── Toggle Handlers ─────────────────────────────────
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.toggle-btn');
+  if (!btn) return;
+  const group = btn.closest('.toggle-group');
+  if (!group) return;
+  group.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (group.id === 'activityToggle') {
+    activeDays = parseInt(btn.dataset.days) || 7;
+    render();
+  }
+  if (group.id === 'rhrToggle') {
+    rhrDays = parseInt(btn.dataset.days) || 30;
+    render();
+  }
+  if (group.id === 'weightToggle') { render(); }
+});
+
+// ─── Fallback Coach ─────────────────────────────────
+function fallbackCoach() {
+  const todaySteps = stepsData.length > 0 ? (stepsData[stepsData.length-1]?.value || 0) : 0;
+  const steps7 = stepsData.slice(-7);
+  const avgSteps = steps7.length > 0 ? steps7.reduce((s,d) => s+(d.value||0), 0) / steps7.length : 0;
+  const lastEx = exercises.length > 0 ? exercises[0] : null;
+  let msg = 'Coach data loading — keep moving! 💪', chal = 'Keep pushing today', ins = [];
+  if (todaySteps < 3000) { msg = 'Rest day mode. Recovery is part of the plan.'; chal = 'Take a 10-min mindful walk'; ins = [{emoji:'📉', text:`${todaySteps.toLocaleString()} steps`, type:'warning'}]; }
+  else if (avgSteps > 0) { msg = `Steady at ${Math.round(avgSteps).toLocaleString()} steps/day on average.`; chal = 'Pick one metric and push it 10%'; ins = [{emoji:'📊', text:`7-day avg ${Math.round(avgSteps).toLocaleString()} steps`, type:'good'}]; }
+  if (lastEx) ins.push({emoji:'🏃', text:`Last: ${lastEx.type.toLowerCase()}`, type:'highlight'});
+  $('coachMessage').innerHTML = msg; $('coachPersona').textContent = 'Fitness Coach';
+  $('coachInsights').innerHTML = '<div class="coach-insight highlight" style="border-color:var(--accent);color:var(--text);font-weight:500;width:100%;margin-bottom:4px;"><span class="emoji">🎯</span> ' + chal + '</div>' + ins.map(i => `<div class="coach-insight ${i.type}"><span class="emoji">${i.emoji}</span> ${i.text}</div>`).join('');
+}
+
+// ─── Init ────────────────────────────────────────────
+render();
+setInterval(render, 120000);
+</script>
+</body>
+</html>
